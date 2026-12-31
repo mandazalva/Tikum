@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Tikum — Rekomendasi Coffee Shop Pekanbaru & Rumbai</title>
 
-  <!-- Clean Modern Geometric Typography: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -25,16 +24,6 @@
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
-  ></script>
-
-  <!-- KaTeX (untuk halaman akademik Analisis Matriks) -->
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
-  />
-  <script
-    defer
-    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
   ></script>
 
   <link rel="stylesheet" href="css/style.css" />
@@ -62,8 +51,8 @@
       <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
         <button class="nav-link active" type="button" data-nav="beranda">Beranda</button>
         <button class="nav-link" type="button" data-nav="cari">Rekomendasi</button>
-        <button class="nav-link" type="button" data-nav="daftar">Direktori & Peta</button>
-        <button class="nav-link" type="button" data-nav="matriks">Analisis Matriks</button>
+        <button class="nav-link" type="button" data-nav="daftar">Direktori</button>
+        <button class="nav-link" type="button" data-nav="peta">Peta</button>
       </nav>
 
       <button class="btn btn-primary btn-sm nav-cta" type="button" data-nav="cari">
@@ -80,15 +69,15 @@
           <div class="hero-copy">
             <h1>Temukan ruang ngopi yang tepat untuk bekerja, belajar, atau berkumpul.</h1>
             <p class="hero-lead">
-              Mencakup coffee shop populer berkapasitas nyaman di kawasan Rumbai sekitar kampus PCR
-              hingga pusat Kota Pekanbaru. Jawab lima pertanyaan singkat untuk mendapatkan tiga rekomendasi paling sesuai.
+              Mencakup coffee shop populer di kawasan Rumbai sekitar kampus PCR hingga pusat Kota Pekanbaru.
+              Jawab lima pertanyaan singkat untuk mendapatkan tiga rekomendasi paling sesuai beserta lokasinya di peta.
             </p>
             <div class="hero-actions">
               <button class="btn btn-primary btn-lg" type="button" data-nav="cari">
                 Mulai Rekomendasi
               </button>
-              <button class="btn btn-outline btn-lg" type="button" data-nav="daftar">
-                Buka Direktori & Peta
+              <button class="btn btn-outline btn-lg" type="button" data-nav="peta">
+                Buka Peta Lokasi
               </button>
             </div>
           </div>
@@ -120,30 +109,30 @@
         <div class="container">
           <div class="section-head">
             <h2>Cara Kerja Rekomendasi</h2>
-            <p>Proses pencocokan dirancang sederhana tanpa istilah teknis yang membingungkan.</p>
+            <p>Cukup tiga langkah sederhana untuk menemukan tempat yang paling pas.</p>
           </div>
 
           <div class="steps-grid">
             <div class="step-card">
               <span class="step-index">01</span>
               <h3>Tentukan Kebutuhan</h3>
-              <p>Pilih tujuan kunjungan dan karakter suasana ruang yang kamu butuhkan, baik untuk kerja fokus maupun berkumpul.</p>
+              <p>Pilih tujuan kunjungan dan suasana ruang yang kamu butuhkan, baik untuk kerja fokus maupun berkumpul.</p>
             </div>
             <div class="step-card">
               <span class="step-index">02</span>
               <h3>Pilih Wilayah & Anggaran</h3>
-              <p>Sesuaikan jangkauan lokasi antara area Rumbai sekitar kampus PCR atau coffee shop populer di pusat Kota Pekanbaru.</p>
+              <p>Sesuaikan jangkauan lokasi antara area Rumbai sekitar kampus PCR atau pusat Kota Pekanbaru.</p>
             </div>
             <div class="step-card">
               <span class="step-index">03</span>
-              <h3>Lihat Hasil & Peta Interaktif</h3>
-              <p>Dapatkan tiga rekomendasi teratas lengkap dengan tingkat kecocokan, jarak dari PCR, dan titik lokasi pada peta interaktif.</p>
+              <h3>Lihat Hasil & Lokasinya</h3>
+              <p>Dapatkan tiga rekomendasi teratas lengkap dengan tingkat kecocokan, jarak dari PCR, dan titik lokasi di peta.</p>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- PILIHAN POPULER PEKANBARU & RUMBAI -->
+      <!-- PILIHAN POPULER -->
       <div class="section">
         <div class="container">
           <div class="section-head split">
@@ -152,7 +141,7 @@
               <p>Tempat pilihan dengan ruang duduk memadai dan ulasan positif pengunjung.</p>
             </div>
             <button class="btn btn-outline" type="button" data-nav="daftar">
-              Lihat Semua & Peta (15)
+              Lihat Semua (15)
             </button>
           </div>
 
@@ -161,11 +150,10 @@
       </div>
     </section>
 
-    <!-- ================= VIEW 2: REKOMENDASI (5 PERTANYAAN) ================= -->
+    <!-- ================= VIEW 2: REKOMENDASI ================= -->
     <section class="view" id="view-cari">
       <div class="section">
         <div class="container quiz-shell">
-          <!-- WIZARD 5 PERTANYAAN -->
           <div id="quizWizard" class="quiz-box">
             <div class="quiz-top-bar">
               <span class="step-indicator" id="quizStepText">Langkah 1 dari 5</span>
@@ -181,71 +169,62 @@
             <div class="quiz-question-area">
               <h2 id="quizQuestionTitle"></h2>
               <p id="quizQuestionSub" class="quiz-sub"></p>
-
               <div class="options-grid" id="quizOptionsGrid"></div>
             </div>
 
             <div class="quiz-footer">
-              <button class="btn btn-ghost" id="quizBackBtn" type="button" disabled>
-                Sebelumnya
-              </button>
-              <button class="btn btn-primary" id="quizNextBtn" type="button">
-                Selanjutnya
-              </button>
+              <button class="btn btn-ghost" id="quizBackBtn" type="button" disabled>Sebelumnya</button>
+              <button class="btn btn-primary" id="quizNextBtn" type="button">Selanjutnya</button>
             </div>
           </div>
 
-          <!-- TRANSISI SINGKAT -->
           <div id="quizLoadingBox" class="quiz-loading-box hidden">
             <div class="spinner-ring" aria-hidden="true"></div>
             <h3>Menyusun rekomendasi terbaik...</h3>
             <p>Mencocokkan preferensimu dengan 15 coffee shop populer di Rumbai dan Pekanbaru</p>
           </div>
 
-          <!-- HASIL TOP 3 -->
           <div id="quizResultArea" class="result-area hidden">
             <div class="result-header">
               <div>
                 <h2>Tiga Rekomendasi Terbaik untuk Kamu</h2>
                 <p class="result-summary">Diurutkan berdasarkan kesesuaian tertinggi dengan lima preferensi pilihanmu.</p>
               </div>
-              <button class="btn btn-outline btn-sm" id="retakeQuizBtn" type="button">
-                Ubah Preferensi
-              </button>
+              <button class="btn btn-outline btn-sm" id="retakeQuizBtn" type="button">Ubah Preferensi</button>
             </div>
 
             <div class="choice-chips" id="resultChoiceChips"></div>
 
-            <!-- SPOTLIGHT JUARA #1 -->
             <div id="spotlightRank1Container" class="spotlight-wrap"></div>
 
-            <!-- RUNNER UP #2 & #3 -->
+            <!-- PETA LOKASI 3 REKOMENDASI -->
+            <div class="result-map-card">
+              <div class="map-card-header">
+                <div>
+                  <strong>Lokasi Tiga Rekomendasi</strong>
+                  <span>Nomor pin sesuai peringkat rekomendasi • titik cokelat adalah Kampus PCR</span>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-nav="peta">Buka Peta Lengkap</button>
+              </div>
+              <div id="resultLeafletMap" class="result-map-frame"></div>
+            </div>
+
             <div class="runners-head">
               <h3>Pilihan Alternatif Lainnya</h3>
             </div>
             <div class="runners-grid" id="runnersUpContainer"></div>
-
-            <div class="academic-callout">
-              <div>
-                <strong>Dokumentasi Matematis (Aljabar Matriks)</strong>
-                <span>Lihat rincian matriks fitur, vektor preferensi, OBE, determinan, dan dekomposisi nilai eigen dari hasil ini.</span>
-              </div>
-              <button class="btn btn-outline btn-sm" type="button" data-nav="matriks">
-                Buka Analisis Matriks
-              </button>
-            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= VIEW 3: DIREKTORI & PETA INTERAKTIF ================= -->
+    <!-- ================= VIEW 3: DIREKTORI ================= -->
     <section class="view" id="view-daftar">
       <div class="section">
         <div class="container">
           <div class="section-head">
-            <h2>Direktori & Peta Lokasi Coffee Shop</h2>
-            <p>Jelajahi coffee shop populer di sekitar kampus PCR (Rumbai) hingga pusat Kota Pekanbaru lengkap dengan peta interaktif.</p>
+            <h2>Direktori Coffee Shop Pekanbaru & Rumbai</h2>
+            <p>Jelajahi coffee shop populer di sekitar kampus PCR (Rumbai) hingga pusat Kota Pekanbaru.</p>
           </div>
 
           <div class="filter-bar">
@@ -258,227 +237,77 @@
                 type="search"
                 id="cafeSearchInput"
                 class="search-input"
-                placeholder="Cari nama coffee shop atau kawasan (misal: Tanakala, Sudirman, Monocsky, Rumbai)..."
+                placeholder="Cari nama coffee shop atau kawasan (misal: Tanakala, Lacof, Sudirman)..."
               />
             </div>
-
-            <div class="filter-row-split">
-              <div class="filter-pills" id="cafeFilterPills">
-                <button class="pill active" type="button" data-filter="all">Semua (15)</button>
-                <button class="pill" type="button" data-filter="rumbai">Area Rumbai (Dekat PCR)</button>
-                <button class="pill" type="button" data-filter="kota">Pekanbaru Kota</button>
-                <button class="pill" type="button" data-filter="nugas">Kondusif WFC & Belajar</button>
-                <button class="pill" type="button" data-filter="malam">Buka Malam / 24 Jam</button>
-              </div>
-
-              <!-- Toggle Daftar / Peta khusus Mobile -->
-              <div class="mobile-view-toggle" id="mobileDirectoryToggle">
-                <button type="button" class="m-toggle-btn active" data-dir-mode="list">Daftar</button>
-                <button type="button" class="m-toggle-btn" data-dir-mode="map">Peta</button>
-              </div>
+            <div class="filter-pills" id="cafeFilterPills">
+              <button class="pill active" type="button" data-filter="all">Semua (15)</button>
+              <button class="pill" type="button" data-filter="rumbai">Area Rumbai (Dekat PCR)</button>
+              <button class="pill" type="button" data-filter="kota">Pekanbaru Kota</button>
+              <button class="pill" type="button" data-filter="nugas">Kondusif WFC & Belajar</button>
+              <button class="pill" type="button" data-filter="malam">Buka Malam / 24 Jam</button>
             </div>
           </div>
 
-          <!-- SPLIT VIEW: DAFTAR KIRI + PETA INTERAKTIF STICKY KANAN -->
-          <div class="directory-split" id="directorySplitWrap" data-mobile-mode="list">
-            <div class="directory-list-pane">
-              <div class="directory-cards-grid" id="allCafesGrid"></div>
-            </div>
-
-            <aside class="directory-map-pane" aria-label="Peta interaktif coffee shop">
-              <div class="map-card">
-                <div class="map-card-header">
-                  <div>
-                    <strong>Peta Interaktif Pekanbaru & Rumbai</strong>
-                    <span id="mapCounterText">Menampilkan 15 titik lokasi</span>
-                  </div>
-                  <button type="button" class="btn btn-outline btn-sm" id="resetMapBoundsBtn">
-                    Tampilkan Semua
-                  </button>
-                </div>
-
-                <div id="tikumLeafletMap" class="leaflet-map-frame"></div>
-
-                <div class="map-card-legend">
-                  <span><i class="legend-pin legend-pin-cafe"></i> Coffee Shop</span>
-                  <span><i class="legend-pin legend-pin-pcr"></i> Kampus PCR (Titik Acuan)</span>
-                  <span class="map-note">Jarak dihitung lurus (geografis) dari Kampus PCR.</span>
-                </div>
-              </div>
-            </aside>
-          </div>
+          <div class="cafe-grid" id="allCafesGrid"></div>
 
           <p class="data-disclaimer">
-            <strong>Catatan Dataset:</strong> Nama coffee shop dan alamat kawasan merupakan lokasi nyata yang populer di Rumbai dan Pekanbaru
-            (titik peta merepresentasikan posisi ruas jalan/kawasan tempat). Nilai skor kriteria (skala 1–5) pada <code>js/data.js</code>
-            merupakan data simulasi awal untuk pengujian model Aljabar Matriks.
+            <strong>Catatan:</strong> Nama dan kawasan coffee shop merupakan lokasi nyata di Rumbai dan Pekanbaru.
+            Penilaian fasilitas masih bersifat perkiraan awal dan dapat berbeda dengan kondisi terkini di lapangan.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- ================= VIEW 4: ANALISIS MATRIKS (AKADEMIK) ================= -->
-    <section class="view" id="view-matriks">
+    <!-- ================= VIEW 4: PETA LOKASI ================= -->
+    <section class="view" id="view-peta">
       <div class="section">
         <div class="container">
           <div class="section-head">
-            <h2>Analisis & Perhitungan Aljabar Matriks</h2>
-            <p>
-              Seluruh perhitungan dijalankan dari nol menggunakan Vanilla JavaScript pada <code>js/matrixEngine.js</code>
-              dan otomatis diperbarui mengikuti skenario preferensi terakhir.
-            </p>
+            <h2>Peta Lokasi Coffee Shop</h2>
+            <p>Lihat sebaran coffee shop di Rumbai dan Pekanbaru Kota beserta jaraknya dari Kampus PCR.</p>
           </div>
 
-          <div class="academic-banner">
-            <div>
-              <span class="banner-kicker">Preferensi Aktif yang Sedang Dianalisis</span>
-              <strong id="mathActiveScenario"></strong>
-            </div>
-            <button class="btn btn-outline btn-sm" type="button" data-nav="cari">
-              Ubah Preferensi
-            </button>
+          <div class="filter-pills map-filter-pills" id="mapFilterPills">
+            <button class="pill active" type="button" data-map-filter="all">Semua</button>
+            <button class="pill" type="button" data-map-filter="rumbai">Area Rumbai</button>
+            <button class="pill" type="button" data-map-filter="kota">Pekanbaru Kota</button>
+            <button class="pill" type="button" data-map-filter="malam">Buka Malam / 24 Jam</button>
           </div>
 
-          <!-- Ringkasan 4 Metrik -->
-          <div class="stats-grid">
-            <div class="stat-card">
-              <span class="stat-label">Ordo Matriks Fitur (A)</span>
-              <strong class="stat-val" id="statOrdo">15 × 7</strong>
-              <span class="stat-sub">15 coffee shop × 7 kriteria</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Rank Matriks A (OBE)</span>
-              <strong class="stat-val" id="statRank">7 / 7</strong>
-              <span class="stat-sub">Kolom bebas linier penuh</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Norma Vektor ||u_w||₂</span>
-              <strong class="stat-val" id="statNormU">-</strong>
-              <span class="stat-sub">Panjang vektor preferensi</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Determinan det(C)</span>
-              <strong class="stat-val" id="statDetC">-</strong>
-              <span class="stat-sub" id="statProdEig">∏ λ_k = -</span>
-            </div>
-          </div>
+          <div class="peta-layout">
+            <aside class="map-list-panel">
+              <div class="map-list-head">
+                <strong id="mapCounterText">15 coffee shop</strong>
+                <span>Urut dari yang terdekat dengan PCR</span>
+              </div>
+              <div class="map-list" id="mapListContainer"></div>
+            </aside>
 
-          <!-- Konsep 1 -->
-          <div class="math-card">
-            <div class="math-card-head">
-              <span class="math-step-badge">01</span>
-              <h3>Operasi Matriks: Vektor Preferensi u & Matriks Diagonal Bobot</h3>
-            </div>
-            <p>
-              Lima jawaban pengguna dipetakan menjadi vektor preferensi <span class="katex-inline" data-tex="\mathbf{u} \in \mathbb{R}^7">u</span>
-              dan vektor bobot <span class="katex-inline" data-tex="\mathbf{w} \in \mathbb{R}^7">w</span>, kemudian dikalikan dengan matriks diagonal
-              <span class="katex-inline" data-tex="W = \operatorname{diag}(\mathbf{w})">W = diag(w)</span>:
-            </p>
-            <div class="formula-box katex-block" data-tex="B = A \cdot \operatorname{diag}(\mathbf{w}), \qquad \mathbf{u}_w = \operatorname{diag}(\mathbf{w})\,\mathbf{u}, \qquad \hat{\mathbf{u}} = \frac{\mathbf{u}_w}{\|\mathbf{u}_w\|_2}">
-              B = A · diag(w),   u_w = diag(w) · u
-            </div>
-            <div class="table-wrap" id="tableUserVectors"></div>
-          </div>
-
-          <!-- Konsep 2 -->
-          <div class="math-card">
-            <div class="math-card-head">
-              <span class="math-step-badge">02</span>
-              <h3>Matriks Fitur A (15 × 7), Normalisasi L2 (Â), dan Operasi Baris Elementer (OBE)</h3>
-            </div>
-            <p>
-              Setiap baris dinormalisasi menjadi vektor satuan L2. Eliminasi Gauss (OBE) juga diterapkan pada matriks <span class="katex-inline" data-tex="A">A</span>
-              untuk memperoleh Bentuk Eselon Baris (REF) dan menentukan <span class="katex-inline" data-tex="\operatorname{rank}(A)">rank(A)</span>:
-            </p>
-            <div class="formula-box katex-block" data-tex="\hat{\mathbf{a}}_i = \frac{\mathbf{b}_i}{\|\mathbf{b}_i\|_2}, \qquad A \xrightarrow{\text{OBE (Tukar Baris \& Eliminasi)}} U_{\text{REF}}">
-              â_i = b_i / ||b_i||_2
-            </div>
-
-            <div class="sub-tabs" id="matrixSubTabs">
-              <button class="sub-tab active" type="button" data-mat-tab="raw">Matriks Asli A (1–5)</button>
-              <button class="sub-tab" type="button" data-mat-tab="weighted">Matriks Berbobot B</button>
-              <button class="sub-tab" type="button" data-mat-tab="norm">Vektor Satuan L2 (Â)</button>
-              <button class="sub-tab" type="button" data-mat-tab="obe">Eselon Baris (OBE)</button>
-            </div>
-            <div class="table-wrap" id="tableMatrixA"></div>
-            <div class="obe-log-box hidden" id="obeStepsBox"></div>
-          </div>
-
-          <!-- Konsep 3 -->
-          <div class="math-card">
-            <div class="math-card-head">
-              <span class="math-step-badge">03</span>
-              <h3>Ruang Vektor: Dot Product, Cosine Similarity, Sudut (θ), dan Jarak Euclidean</h3>
-            </div>
-            <p>
-              Peringkat kesesuaian dihitung berdasarkan kosinus sudut antara vektor masing-masing coffee shop dan vektor preferensi pengguna di ruang vektor <span class="katex-inline" data-tex="\mathbb{R}^7">R^7</span>:
-            </p>
-            <div class="formula-box katex-block" data-tex="\cos(\theta_i) = \frac{\mathbf{b}_i \cdot \mathbf{u}_w}{\|\mathbf{b}_i\|_2\,\|\mathbf{u}_w\|_2}, \qquad \theta_i = \arccos(\cos\theta_i), \qquad d(\mathbf{b}_i, \mathbf{u}_w) = \|\mathbf{b}_i - \mathbf{u}_w\|_2">
-              cos(θ_i) = (b_i · u_w) / (||b_i||_2 ||u_w||_2)
-            </div>
-            <div class="table-wrap" id="tableVectorRanking"></div>
-          </div>
-
-          <!-- Konsep 4 -->
-          <div class="math-card">
-            <div class="math-card-head">
-              <span class="math-step-badge">04</span>
-              <h3>Nilai Eigen, Vektor Eigen (PCA 2D), dan Determinan Matriks Kovarians</h3>
-            </div>
-            <p>
-              Matriks kovarians <span class="katex-inline" data-tex="C \in \mathbb{R}^{7 \times 7}">C</span> didekomposisi dengan metode rotasi Jacobi untuk memperoleh nilai eigen
-              <span class="katex-inline" data-tex="\lambda_k">λ_k</span> dan vektor eigen <span class="katex-inline" data-tex="\mathbf{v}_k">v_k</span>, sekaligus memverifikasi
-              <span class="katex-inline" data-tex="\det(C) = \prod_{k=1}^{7} \lambda_k">det(C) = ∏ λ_k</span>:
-            </p>
-            <div class="formula-box katex-block" data-tex="C = \frac{1}{m-1} A_c^T A_c, \qquad C\mathbf{v}_k = \lambda_k \mathbf{v}_k, \qquad Z_{2D} = A_c\,[\mathbf{v}_1\;\mathbf{v}_2]">
-              C = 1/(m-1) A_c^T A_c,   C v_k = λ_k v_k
-            </div>
-
-            <div class="pca-layout">
-              <div class="pca-canvas-box">
-                <div class="pca-canvas-header">
-                  <strong>Proyeksi Peta 2D Ruang Vektor (PC1 vs PC2)</strong>
-                  <span id="pcaExplainedLabel"></span>
+            <div class="map-card">
+              <div class="map-card-header">
+                <div>
+                  <strong>Peta Interaktif Pekanbaru & Rumbai</strong>
+                  <span>Ketuk pin untuk melihat detail dan navigasi</span>
                 </div>
-                <canvas id="pcaCanvas" width="620" height="400"></canvas>
-                <div class="pca-legend">
-                  <span><i class="dot dot-user"></i> Titik Preferensi Pengguna</span>
-                  <span><i class="dot dot-top"></i> Tiga Rekomendasi Teratas</span>
-                  <span><i class="dot dot-other"></i> Coffee Shop Lainnya</span>
-                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="resetMapBoundsBtn">Tampilkan Semua</button>
               </div>
 
-              <div class="pca-eigen-box">
-                <strong>Tabel Nilai Eigen (λ) & Vektor Eigen Utama</strong>
-                <div class="table-wrap" id="tableEigen"></div>
-              </div>
-            </div>
-          </div>
+              <div id="tikumLeafletMap" class="leaflet-map-frame"></div>
 
-          <!-- Konsep 5 -->
-          <div class="math-card">
-            <div class="math-card-head">
-              <span class="math-step-badge">05</span>
-              <h3>Perbandingan Sudut & Kemiripan Dua Coffee Shop</h3>
-            </div>
-            <div class="compare-controls">
-              <div class="select-group">
-                <label for="cmpCafeA">Coffee Shop Pertama (Vektor a)</label>
-                <select id="cmpCafeA"></select>
-              </div>
-              <div class="select-group">
-                <label for="cmpCafeB">Coffee Shop Kedua (Vektor b)</label>
-                <select id="cmpCafeB"></select>
+              <div class="map-card-legend">
+                <span><i class="legend-pin legend-pin-cafe"></i> Coffee Shop</span>
+                <span><i class="legend-pin legend-pin-pcr"></i> Kampus PCR</span>
+                <span class="map-note">Jarak lurus (garis udara), bukan rute berkendara.</span>
               </div>
             </div>
-            <div class="compare-metrics" id="compareMetricsBox"></div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ================= MOBILE BOTTOM NAVIGATION BAR ================= -->
+  <!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
   <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navigasi mobile">
     <button type="button" class="m-nav-item active" data-nav="beranda">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -497,22 +326,22 @@
 
     <button type="button" class="m-nav-item" data-nav="daftar">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <circle cx="4" cy="6" r="1"></circle>
+        <circle cx="4" cy="12" r="1"></circle>
+        <circle cx="4" cy="18" r="1"></circle>
+      </svg>
+      <span>Direktori</span>
+    </button>
+
+    <button type="button" class="m-nav-item" data-nav="peta">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
         <circle cx="12" cy="10" r="3"></circle>
       </svg>
-      <span>Direktori & Peta</span>
-    </button>
-
-    <button type="button" class="m-nav-item" data-nav="matriks">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M7 4H4v16h3"></path>
-        <path d="M17 4h3v16h-3"></path>
-        <circle cx="9.5" cy="9.5" r="1"></circle>
-        <circle cx="14.5" cy="9.5" r="1"></circle>
-        <circle cx="9.5" cy="14.5" r="1"></circle>
-        <circle cx="14.5" cy="14.5" r="1"></circle>
-      </svg>
-      <span>Matriks</span>
+      <span>Peta</span>
     </button>
   </nav>
 
@@ -524,9 +353,7 @@
         <strong>Tikum</strong>
         <span>Rekomendasi Coffee Shop Pekanbaru & Rumbai</span>
       </div>
-      <div class="footer-sub">
-        Implementasi Pemrograman Aljabar Matriks
-      </div>
+      <div class="footer-sub">© 2026 Tikum</div>
     </div>
   </footer>
 
