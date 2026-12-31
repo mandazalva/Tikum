@@ -1,6 +1,6 @@
 /**
  * js/data.js
- * Dataset Coffee Shop Populer di Kawasan Rumbai (Sekitar PCR) & Kota Pekanbaru
+ * Dataset 15 Coffee Shop Populer di Kawasan Rumbai (Sekitar PCR) & Kota Pekanbaru
  * untuk aplikasi web "Tikum (Titik Kumpul)".
  *
  * KETERANGAN DATASET:
@@ -50,6 +50,66 @@ window.TIKUM_CAFES = [
   },
   {
     id: 2,
+    nama_kafe: "Lacof Coffee",
+    wilayah: "Rumbai",
+    area: "Umban Sari (Danau Unilak)",
+    alamat_singkat: "Jl. Datuk Raja Ali Haji (Area Danau Unilak), Umban Sari, Rumbai",
+    kategori_utama: "View Danau • Dekat PCR",
+    lat: 0.5762,
+    lng: 101.4258,
+    cover_img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=900&q=80",
+    maps_query: "Lacof Coffee Unilak Rumbai Pekanbaru",
+    harga_terjangkau: 5,
+    wifi_kencang: 4,
+    colokan_banyak: 3,
+    buka_malam: 4,
+    suasana_tenang: 5,
+    dekat_pcr: 5,
+    estetik_nongkrong: 5,
+    catatan: "Terletak sangat dekat dari PCR di tepi Danau Unilak dengan suasana asri, tenang, dan pemandangan sore yang menjadi favorit mahasiswa Rumbai."
+  },
+  {
+    id: 3,
+    nama_kafe: "Kedai Terang Bintang",
+    wilayah: "Rumbai",
+    area: "Limbungan Baru, Rumbai",
+    alamat_singkat: "Jl. Embun Pagi IV No. 4, Limbungan Baru, Rumbai",
+    kategori_utama: "Populer Rumbai • Ramah Mahasiswa",
+    lat: 0.5564,
+    lng: 101.4385,
+    cover_img: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80",
+    maps_query: "Kedai Terang Bintang Rumbai Pekanbaru",
+    harga_terjangkau: 5,
+    wifi_kencang: 4,
+    colokan_banyak: 4,
+    buka_malam: 4,
+    suasana_tenang: 4,
+    dekat_pcr: 4,
+    estetik_nongkrong: 4,
+    catatan: "Salah satu tempat ngopi dan berkumpul populer di kawasan Limbungan Baru Rumbai dengan suasana hangat serta harga menu yang bersahabat."
+  },
+  {
+    id: 4,
+    nama_kafe: "Gadoca Coffee x Masrum Yangti",
+    wilayah: "Rumbai",
+    area: "Umban Sari, Rumbai",
+    alamat_singkat: "Kawasan Jl. Umban Sari (Dekat PCR), Rumbai",
+    kategori_utama: "Dekat PCR • Nongkrong & Makan",
+    lat: 0.5688,
+    lng: 101.4272,
+    cover_img: "https://images.unsplash.com/photo-1525610553991-2bede1a236e2?auto=format&fit=crop&w=900&q=80",
+    maps_query: "Gadoca Coffee x Masrum Yangti Rumbai Pekanbaru",
+    harga_terjangkau: 4,
+    wifi_kencang: 4,
+    colokan_banyak: 4,
+    buka_malam: 5,
+    suasana_tenang: 3,
+    dekat_pcr: 5,
+    estetik_nongkrong: 4,
+    catatan: "Berada sangat dekat dari kampus PCR di kawasan Umban Sari, populer di kalangan mahasiswa untuk berkumpul sore hingga malam hari."
+  },
+  {
+    id: 5,
     nama_kafe: "Monocsky",
     wilayah: "Rumbai",
     area: "Jl. Pramuka, Rumbai",
@@ -69,7 +129,7 @@ window.TIKUM_CAFES = [
     catatan: "Coffee shop populer di Rumbai dengan area terbuka yang sangat luas dan pemandangan lanskap kota dari ketinggian, ideal untuk sore hingga malam."
   },
   {
-    id: 3,
+    id: 6,
     nama_kafe: "Decaf Coffee",
     wilayah: "Rumbai",
     area: "Yos Sudarso, Rumbai",
@@ -89,7 +149,7 @@ window.TIKUM_CAFES = [
     catatan: "Ruang duduk luas dan kondusif dekat kampus PCR, menjadi rujukan utama mahasiswa untuk mengerjakan tugas, WFC, maupun diskusi tim."
   },
   {
-    id: 4,
+    id: 7,
     nama_kafe: "Cafe Blura",
     wilayah: "Rumbai",
     area: "Khayangan, Rumbai",
@@ -109,7 +169,7 @@ window.TIKUM_CAFES = [
     catatan: "Mengusung arsitektur kaca modern dengan area halaman pepohonan yang sejuk dan luas, nyaman untuk belajar fokus maupun berkumpul."
   },
   {
-    id: 5,
+    id: 8,
     nama_kafe: "Papi Coffee",
     wilayah: "Rumbai",
     area: "Rumbai Pesisir",
@@ -129,7 +189,7 @@ window.TIKUM_CAFES = [
     catatan: "Tempat populer di Rumbai dengan ruang indoor sofa ber-AC serta area halaman belakang yang lega untuk bekerja maupun bersantai."
   },
   {
-    id: 6,
+    id: 9,
     nama_kafe: "Riversip Coffee",
     wilayah: "Rumbai",
     area: "Pesisir Sungai Siak, Rumbai",
@@ -149,7 +209,7 @@ window.TIKUM_CAFES = [
     catatan: "Menawarkan suasana terbuka di tepi Sungai Siak dengan latar Jembatan Siak IV yang ikonik, cocok untuk melepas penat sore hingga malam."
   },
   {
-    id: 7,
+    id: 10,
     nama_kafe: "Pairing Coffee",
     wilayah: "Pekanbaru Kota",
     area: "Jl. Jend. Sudirman",
@@ -169,7 +229,7 @@ window.TIKUM_CAFES = [
     catatan: "Berlokasi strategis di jantung Jalan Sudirman dengan pencahayaan nyaman, tenang, serta fasilitas stopkontak dan Wi-Fi yang sangat mendukung WFC."
   },
   {
-    id: 8,
+    id: 11,
     nama_kafe: "Laya Hub",
     wilayah: "Pekanbaru Kota",
     area: "Sukajadi / Marpoyan",
@@ -189,7 +249,7 @@ window.TIKUM_CAFES = [
     catatan: "Coffee shop modern 24 jam berkapasitas luas dengan pemisahan area indoor untuk mengerjakan tugas dan area komunal untuk berkumpul."
   },
   {
-    id: 9,
+    id: 12,
     nama_kafe: "Teko Kopi Arengka",
     wilayah: "Pekanbaru Kota",
     area: "Soekarno Hatta (Arengka)",
@@ -209,7 +269,7 @@ window.TIKUM_CAFES = [
     catatan: "Salah satu tempat ngopi terpopuler di Pekanbaru dengan area sangat lega, ragam menu makanan lengkap, dan harga yang bersahabat."
   },
   {
-    id: 10,
+    id: 13,
     nama_kafe: "Padussy Plus Coffee & Space",
     wilayah: "Pekanbaru Kota",
     area: "Tangkerang Barat",
@@ -229,7 +289,7 @@ window.TIKUM_CAFES = [
     catatan: "Memiliki ruang kerja indoor yang lapang, bersih, dan tenang sehingga nyaman dipakai bekerja dengan laptop dalam durasi panjang."
   },
   {
-    id: 11,
+    id: 14,
     nama_kafe: "Rutee Kopi",
     wilayah: "Pekanbaru Kota",
     area: "Labuh Baru Timur",
@@ -249,7 +309,7 @@ window.TIKUM_CAFES = [
     catatan: "Area indoor AC, outdoor, serta parkiran sangat luas; populer untuk tempat berkumpul rombongan besar pada sore hingga malam hari."
   },
   {
-    id: 12,
+    id: 15,
     nama_kafe: "Titik Kumpul Plata (TKP)",
     wilayah: "Pekanbaru Kota",
     area: "Sail / Gobah",

@@ -454,11 +454,11 @@
   function renderFeaturedHome() {
     const featuredNames = [
       "Tanakala Coffee",
+      "Lacof Coffee",
       "Monocsky",
       "Pairing Coffee",
-      "Decaf Coffee",
-      "Laya Hub",
-      "Cafe Blura"
+      "Kedai Terang Bintang",
+      "Decaf Coffee"
     ];
     const items = featuredNames
       .map((name) => CAFES.find((c) => c.nama_kafe === name))
