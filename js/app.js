@@ -1,11 +1,11 @@
 /**
  * js/app.js
  * Pengendali antarmuka website "Tikum (Titik Kumpul)":
- * - Kuis 5 pertanyaan -> 3 rekomendasi (dihitung oleh js/matrixEngine.js di belakang layar)
- * - Peta lokasi 3 rekomendasi pada halaman hasil
- * - Direktori 15 coffee shop dengan pencarian dan filter
- * - Halaman Peta lengkap (Leaflet + OpenStreetMap) dengan daftar terurut jarak dari Kampus PCR
- * - Navigasi atas (desktop) dan navigasi bawah (mobile)
+ * - Kuis 5 pertanyaan -> 3 rekomendasi (dihitung oleh js/matrixEngine.js)
+ * - Kartu interaktif -> modal detail (galeri sudut foto, keunggulan, skor, ulasan)
+ * - Satu tombol aksi navigasi utama: "Buka di Google Maps"
+ * - Filter daerah lengkap (Rumbai, Gobah, Panam, Sukajadi, Senapelan, Tenayan Raya, Marpoyan Damai, Sudirman / Arengka)
+ * - Peta interaktif dengan titik acuan dinamis (dropdown, GPS, atau klik langsung di peta)
  */
 
 (function () {
@@ -14,7 +14,8 @@
   const CAFES = window.TIKUM_CAFES;
   const CRITERIA = window.TIKUM_CRITERIA;
   const QUIZ = window.TIKUM_QUIZ;
-  const PCR = window.TIKUM_LANDMARK_PCR;
+  const REGIONS = window.TIKUM_REGIONS;
+  const REF_POINTS = window.TIKUM_REFERENCE_POINTS;
   const Engine = window.TikumMatrixEngine;
 
   const state = {
@@ -26,35 +27,36 @@
       jarak: "Area Rumbai (Dekat PCR)",
       fasilitas: "Wi-Fi Cepat"
     },
-    activeFilter: "all",
+    activeFilter: "Semua",
     searchQuery: "",
-    mapFilter: "all",
+    mapFilter: "Semua",
+    refPoint: { ...REF_POINTS[0] },
     lastResult: null,
     toastTimer: null,
     map: null,
     markersLayer: null,
     markersByName: {},
-    pendingFocusCafe: null,
     resultMap: null,
     resultLayer: null
   };
 
-  // ================= UTILITAS =================
-  function distanceKmFromPCR(cafe) {
-    if (!PCR || !Number.isFinite(cafe.lat) || !Number.isFinite(cafe.lng)) return null;
+  // ================= UTILITAS JARAK (HAVERSINE) =================
+  function distanceKmFromRef(cafe, ref) {
+    const target = ref || state.refPoint;
+    if (!target || !Number.isFinite(cafe.lat) || !Number.isFinite(cafe.lng)) return null;
     const toRad = (d) => (d * Math.PI) / 180;
     const R = 6371;
-    const dLat = toRad(cafe.lat - PCR.lat);
-    const dLng = toRad(cafe.lng - PCR.lng);
+    const dLat = toRad(cafe.lat - target.lat);
+    const dLng = toRad(cafe.lng - target.lng);
     const a =
       Math.sin(dLat / 2) ** 2 +
-      Math.cos(toRad(PCR.lat)) * Math.cos(toRad(cafe.lat)) * Math.sin(dLng / 2) ** 2;
+      Math.cos(toRad(target.lat)) * Math.cos(toRad(cafe.lat)) * Math.sin(dLng / 2) ** 2;
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
   function formatKm(km) {
     if (km === null) return "";
-    return `${km.toFixed(1).replace(".", ",")} km dari PCR`;
+    return `${km.toFixed(1).replace(".", ",")} km`;
   }
 
   function getMapsUrl(cafe) {
@@ -74,8 +76,7 @@
     const source = state.lastResult ? state.lastResult.allRanked : CAFES;
     const cafe = source.find((c) => c.nama_kafe === cafeName) || CAFES.find((c) => c.nama_kafe === cafeName);
     if (!cafe) return;
-    const match = cafe.matchRounded ? ` (${cafe.matchRounded}% sesuai preferensi)` : "";
-    const text = `Rekomendasi Tikum: ${cafe.nama_kafe}${match}\nAlamat: ${cafe.alamat_singkat}\nGoogle Maps: ${getMapsUrl(cafe)}`;
+    const text = `Rekomendasi Tikum: ${cafe.nama_kafe} (${cafe.kawasan})\nAlamat: ${cafe.alamat_singkat}\nGoogle Maps: ${getMapsUrl(cafe)}`;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
@@ -93,13 +94,14 @@
     }
   }
 
-  function pinIcon(label, isPcr) {
-    if (isPcr) {
+  // ================= MARKER & POPUP PETA =================
+  function pinIcon(label, isRef) {
+    if (isRef) {
       return window.L.divIcon({
         className: "tikum-pin-wrap",
-        html: `<div class="tikum-pin-pcr">PCR</div>`,
-        iconSize: [46, 26],
-        iconAnchor: [23, 13]
+        html: `<div class="tikum-pin-ref">${label}</div>`,
+        iconSize: [54, 26],
+        iconAnchor: [27, 13]
       });
     }
     return window.L.divIcon({
@@ -110,14 +112,18 @@
     });
   }
 
-  function cafePopupHTML(cafe, label) {
-    return (
-      `<div class="map-popup-region">${cafe.wilayah} • ${cafe.area}</div>` +
-      `<div class="map-popup-title">${label ? label + ". " : ""}${cafe.nama_kafe}</div>` +
-      `<div class="map-popup-addr">${cafe.alamat_singkat}</div>` +
-      `<div class="map-popup-dist">${formatKm(distanceKmFromPCR(cafe))}</div>` +
-      `<a class="map-popup-link" href="${getMapsUrl(cafe)}" target="_blank" rel="noopener noreferrer">Buka Navigasi Google Maps ↗</a>`
+  function addRefMarker(layer) {
+    const rp = state.refPoint;
+    if (!rp) return;
+    const shortLabel = rp.id === "pcr" ? "PCR" : rp.id === "gps" ? "Saya" : "Acuan";
+    const m = window.L.marker([rp.lat, rp.lng], { icon: pinIcon(shortLabel, true), zIndexOffset: 900 });
+    m.bindPopup(
+      `<div class="map-popup-region">Titik Acuan Aktif</div>` +
+        `<div class="map-popup-title">${rp.nama}</div>` +
+        `<div class="map-popup-addr">${rp.alamat || "Koordinat kustom pilihan pengguna"}</div>`,
+      POPUP_OPTS
     );
+    layer.addLayer(m);
   }
 
   const POPUP_OPTS = {
@@ -126,16 +132,126 @@
     maxWidth: 260
   };
 
-  function addPcrMarker(layer) {
-    if (!PCR) return;
-    const m = window.L.marker([PCR.lat, PCR.lng], { icon: pinIcon("", true), zIndexOffset: 900 });
-    m.bindPopup(
-      `<div class="map-popup-region">Titik Acuan</div>` +
-        `<div class="map-popup-title">${PCR.nama}</div>` +
-        `<div class="map-popup-addr">${PCR.alamat}</div>`,
-      POPUP_OPTS
+  function cafePopupHTML(cafe, label) {
+    const km = formatKm(distanceKmFromRef(cafe));
+    return (
+      `<div class="map-popup-region">${cafe.kawasan}</div>` +
+      `<div class="map-popup-title">${label ? label + ". " : ""}${cafe.nama_kafe}</div>` +
+      `<div class="map-popup-addr">${cafe.alamat_singkat}</div>` +
+      `<div class="map-popup-dist">${km} dari titik acuan • ★ ${cafe.rating}</div>` +
+      `<div class="map-popup-actions">` +
+        `<button type="button" class="map-popup-btn" data-open-detail="${cafe.nama_kafe}">Lihat Detail</button>` +
+        `<a class="map-popup-link" href="${getMapsUrl(cafe)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>` +
+      `</div>`
     );
-    layer.addLayer(m);
+  }
+
+  // ================= MODAL DETAIL COFFEE SHOP =================
+  function openCafeDetailModal(cafeName) {
+    const source = state.lastResult ? state.lastResult.allRanked : CAFES;
+    const cafe = source.find((c) => c.nama_kafe === cafeName) || CAFES.find((c) => c.nama_kafe === cafeName);
+    if (!cafe) return;
+
+    const gallery = Array.isArray(cafe.gallery) && cafe.gallery.length ? cafe.gallery : [cafe.cover_img];
+    const kmTxt = formatKm(distanceKmFromRef(cafe));
+    const criteriaBarsHTML = CRITERIA.map((c) => {
+      const val = Number(cafe[c.key]);
+      const pct = (val / 5) * 100;
+      return `
+        <div class="detail-score-row">
+          <span class="detail-score-label">${c.label}</span>
+          <div class="detail-score-track"><div class="detail-score-fill" style="width:${pct}%"></div></div>
+          <span class="detail-score-val">${val}/5</span>
+        </div>`;
+    }).join("");
+
+    const reviewsHTML = (cafe.ulasan || [])
+      .map(
+        (u) => `
+        <div class="review-item">
+          <div class="review-head">
+            <strong>${u.nama}</strong>
+            <span class="review-stars">${"★".repeat(u.nilai)}</span>
+          </div>
+          <p>${u.teks}</p>
+        </div>`
+      )
+      .join("");
+
+    const thumbsHTML = gallery
+      .map(
+        (url, idx) => `
+        <button type="button" class="modal-thumb ${idx === 0 ? "active" : ""}" data-thumb-src="${url}">
+          <img src="${url}" alt="Sudut ${idx + 1} ${cafe.nama_kafe}" loading="lazy" decoding="async" />
+        </button>`
+      )
+      .join("");
+
+    document.getElementById("modalBodyContent").innerHTML = `
+      <div class="modal-gallery">
+        <div class="modal-main-img-wrap">
+          <img id="modalMainImg" src="${gallery[0]}" alt="${cafe.nama_kafe}" decoding="async" />
+          <span class="modal-region-pill">${cafe.kawasan}</span>
+        </div>
+        ${gallery.length > 1 ? `<div class="modal-thumbs">${thumbsHTML}</div>` : ""}
+      </div>
+
+      <div class="modal-info">
+        <div class="modal-title-row">
+          <div>
+            <span class="modal-cat">${cafe.kategori_utama}</span>
+            <h2 id="modalCafeTitle">${cafe.nama_kafe}</h2>
+            <p class="modal-addr">${cafe.alamat_singkat}</p>
+          </div>
+          <div class="modal-rating-box">
+            <strong>★ ${cafe.rating}</strong>
+            <span>${kmTxt}</span>
+          </div>
+        </div>
+
+        <div class="modal-meta-strip">
+          <span><strong>Jam buka:</strong> ${cafe.jam_buka}</span>
+          <span><strong>Kawasan:</strong> ${cafe.kawasan}</span>
+        </div>
+
+        <div class="modal-highlight">
+          <strong>Keunggulan Utama</strong>
+          <p>${cafe.unggul_karena || cafe.catatan}</p>
+        </div>
+
+        <div class="modal-section">
+          <h4>Penilaian Fasilitas</h4>
+          <div class="detail-scores">${criteriaBarsHTML}</div>
+        </div>
+
+        ${
+          reviewsHTML
+            ? `<div class="modal-section">
+                <h4>Ulasan Tertinggi Pengunjung</h4>
+                <div class="reviews-list">${reviewsHTML}</div>
+              </div>`
+            : ""
+        }
+
+        <div class="modal-actions">
+          <a href="${getMapsUrl(cafe)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            Buka di Google Maps
+          </a>
+          <button type="button" class="btn btn-outline" data-share-cafe="${cafe.nama_kafe}">
+            Salin Lokasi
+          </button>
+        </div>
+      </div>
+    `;
+
+    const modal = document.getElementById("cafeDetailModal");
+    modal.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeCafeDetailModal() {
+    document.getElementById("cafeDetailModal").classList.add("hidden");
+    document.body.classList.remove("modal-open");
   }
 
   // ================= NAVIGASI =================
@@ -151,12 +267,9 @@
     if (viewName === "peta") {
       ensureMainMap();
       setTimeout(() => {
-        if (!state.map) return;
-        state.map.invalidateSize();
-        if (state.pendingFocusCafe) {
-          const name = state.pendingFocusCafe;
-          state.pendingFocusCafe = null;
-          focusCafeOnMap(name);
+        if (state.map) {
+          state.map.invalidateSize();
+          fitMainMap();
         }
       }, 90);
     }
@@ -166,50 +279,72 @@
     }
   }
 
-  function openCafeOnMap(cafeName) {
-    state.mapFilter = "all";
-    document.querySelectorAll("#mapFilterPills .pill").forEach((p) => {
-      p.classList.toggle("active", p.dataset.mapFilter === "all");
-    });
-    renderMapView();
-    state.pendingFocusCafe = cafeName;
-    switchView("peta");
-  }
-
   function bindGlobalActions() {
     document.body.addEventListener("click", (e) => {
+      const thumb = e.target.closest("[data-thumb-src]");
+      if (thumb) {
+        const mainImg = document.getElementById("modalMainImg");
+        if (mainImg) mainImg.src = thumb.dataset.thumbSrc;
+        document.querySelectorAll(".modal-thumb").forEach((t) => t.classList.remove("active"));
+        thumb.classList.add("active");
+        return;
+      }
+
       const nav = e.target.closest("[data-nav]");
       if (nav) {
         e.preventDefault();
+        closeCafeDetailModal();
         switchView(nav.dataset.nav);
         return;
       }
-      const focus = e.target.closest("[data-focus-map]");
-      if (focus) {
-        e.preventDefault();
-        openCafeOnMap(focus.dataset.focusMap);
-        return;
-      }
+
       const share = e.target.closest("[data-share-cafe]");
       if (share) {
         e.preventDefault();
+        e.stopPropagation();
         copyShareInvite(share.dataset.shareCafe);
+        return;
       }
+
+      const detailBtn = e.target.closest("[data-open-detail]");
+      if (detailBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        openCafeDetailModal(detailBtn.dataset.openDetail);
+        return;
+      }
+
+      // Jangan buka modal jika yang diklik adalah tautan Google Maps langsung
+      if (e.target.closest("a[href]")) return;
+
+      const card = e.target.closest("[data-card-cafe]");
+      if (card) {
+        openCafeDetailModal(card.dataset.cardCafe);
+      }
+    });
+
+    document.getElementById("modalCloseBtn").addEventListener("click", closeCafeDetailModal);
+    document.getElementById("cafeDetailModal").addEventListener("click", (e) => {
+      if (e.target.id === "cafeDetailModal") closeCafeDetailModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeCafeDetailModal();
     });
   }
 
-  // ================= KARTU COFFEE SHOP =================
+  // ================= KARTU COFFEE SHOP (1 TOMBOL MAPS + KLIK DETAIL) =================
   function createCafeCardHTML(cafe, isRunnerUp) {
     const leftBadge = isRunnerUp
       ? `<span class="cover-badge-left">Rekomendasi #${cafe.ranking}</span>`
-      : `<span class="cover-badge-left">${cafe.wilayah}</span>`;
+      : `<span class="cover-badge-left">${cafe.kawasan}</span>`;
     const rightBadge = isRunnerUp
       ? `<span class="cover-badge-right match">${cafe.matchRounded}% Sesuai</span>`
-      : `<span class="cover-badge-right">${cafe.area}</span>`;
+      : `<span class="cover-badge-right">★ ${cafe.rating}</span>`;
     const tags = (cafe.tags || Engine.buildFriendlyTags(cafe, CRITERIA)).slice(0, 3);
+    const kmTxt = formatKm(distanceKmFromRef(cafe));
 
     return `
-      <article class="cafe-card">
+      <article class="cafe-card clickable-card" data-card-cafe="${cafe.nama_kafe}" tabindex="0" role="button" aria-label="Lihat detail ${cafe.nama_kafe}">
         <div class="cafe-cover">
           ${cafe.cover_img ? `<img src="${cafe.cover_img}" alt="${cafe.nama_kafe}" loading="lazy" decoding="async" onerror="this.style.display='none'" />` : ""}
           ${leftBadge}
@@ -219,7 +354,7 @@
           <div>
             <div class="cafe-meta-line">
               <span>${cafe.kategori_utama}</span>
-              <span class="cafe-distance-chip">${formatKm(distanceKmFromPCR(cafe))}</span>
+              <span class="cafe-distance-chip">${kmTxt}</span>
             </div>
             <h3>${cafe.nama_kafe}</h3>
             <div class="cafe-location">${cafe.alamat_singkat}</div>
@@ -228,8 +363,9 @@
             <div class="tag-row">${tags.map((t) => `<span class="feature-tag">${t}</span>`).join("")}</div>
           </div>
           <div class="card-actions">
-            <button type="button" class="card-action-btn primary-soft" data-focus-map="${cafe.nama_kafe}">Lihat di Peta</button>
-            <a href="${getMapsUrl(cafe)}" target="_blank" rel="noopener noreferrer" class="card-action-btn">Google Maps</a>
+            <a href="${getMapsUrl(cafe)}" target="_blank" rel="noopener noreferrer" class="card-action-btn primary-btn-link">
+              Buka di Google Maps
+            </a>
           </div>
         </div>
       </article>
@@ -238,29 +374,33 @@
 
   function createSpotlightHTML(cafe) {
     const tags = (cafe.tags || Engine.buildFriendlyTags(cafe, CRITERIA)).slice(0, 4);
+    const kmTxt = formatKm(distanceKmFromRef(cafe));
     return `
-      <article class="spotlight-card">
+      <article class="spotlight-card clickable-card" data-card-cafe="${cafe.nama_kafe}" tabindex="0" role="button" aria-label="Lihat detail ${cafe.nama_kafe}">
         <div class="spotlight-media">
           ${cafe.cover_img ? `<img src="${cafe.cover_img}" alt="${cafe.nama_kafe}" decoding="async" onerror="this.style.display='none'" />` : ""}
-          <span class="spotlight-rank-tag">Rekomendasi Utama #1 • ${cafe.wilayah}</span>
+          <span class="spotlight-rank-tag">Rekomendasi Utama #1 • ${cafe.kawasan}</span>
         </div>
         <div class="spotlight-content">
           <div>
             <div class="spotlight-match-row">
               <span class="spotlight-score-pill">${cafe.matchRounded}% Sesuai</span>
-              <span class="spotlight-cat">${cafe.kategori_utama} • ${formatKm(distanceKmFromPCR(cafe))}</span>
+              <span class="spotlight-cat">★ ${cafe.rating} • ${kmTxt}</span>
             </div>
             <h3>${cafe.nama_kafe}</h3>
             <div class="cafe-location">${cafe.alamat_singkat}</div>
             <div class="match-meter"><div class="match-meter-fill" style="width: ${Math.min(100, cafe.matchRounded)}%"></div></div>
-            <div class="cafe-reason">${cafe.friendlyReason}</div>
+            <div class="cafe-reason">${cafe.unggul_karena || cafe.friendlyReason}</div>
             <p class="cafe-desc">${cafe.catatan}</p>
             <div class="tag-row">${tags.map((t) => `<span class="feature-tag">${t}</span>`).join("")}</div>
           </div>
           <div class="spotlight-actions">
-            <a href="${getMapsUrl(cafe)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Buka Google Maps</a>
-            <button type="button" class="btn btn-outline btn-sm" data-focus-map="${cafe.nama_kafe}">Lihat di Peta</button>
-            <button type="button" class="btn btn-outline btn-sm" data-share-cafe="${cafe.nama_kafe}">Salin Lokasi</button>
+            <a href="${getMapsUrl(cafe)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+              Buka di Google Maps
+            </a>
+            <button type="button" class="btn btn-outline btn-sm" data-open-detail="${cafe.nama_kafe}">
+              Lihat Detail & Ulasan
+            </button>
           </div>
         </div>
       </article>
@@ -269,7 +409,14 @@
 
   // ================= BERANDA & DIREKTORI =================
   function renderFeaturedHome() {
-    const names = ["Tanakala Coffee", "Lacof Coffee", "Monocsky", "Pairing Coffee", "Kedai Terang Bintang", "Decaf Coffee"];
+    const names = [
+      "Tanakala Coffee",
+      "Lacof Coffee",
+      "Lafera.Space",
+      "Decaf Coffee",
+      "Titik Kumpul Plata (TKP)",
+      "Kedai Kopi Laris"
+    ];
     document.getElementById("homeFeaturedGrid").innerHTML = names
       .map((n) => CAFES.find((c) => c.nama_kafe === n))
       .filter(Boolean)
@@ -277,19 +424,21 @@
       .join("");
   }
 
-  function matchesFilter(cafe, filter) {
-    if (filter === "rumbai") return cafe.wilayah === "Rumbai";
-    if (filter === "kota") return cafe.wilayah === "Pekanbaru Kota";
-    if (filter === "nugas") return cafe.wifi_kencang >= 4 && cafe.suasana_tenang >= 4;
-    if (filter === "malam") return cafe.buka_malam >= 5;
-    return true;
+  function renderRegionFilterPills(containerId, activeValue) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = REGIONS.map((reg) => {
+      const count = reg === "Semua" ? CAFES.length : CAFES.filter((c) => c.kawasan === reg).length;
+      const isAct = reg === activeValue;
+      return `<button class="pill ${isAct ? "active" : ""}" type="button" data-region="${reg}">${reg} (${count})</button>`;
+    }).join("");
   }
 
   function renderDirectoryGrid() {
     const q = state.searchQuery.trim().toLowerCase();
     const list = CAFES.filter((c) => {
-      const text = `${c.nama_kafe} ${c.wilayah} ${c.area} ${c.alamat_singkat} ${c.catatan}`.toLowerCase();
-      return (!q || text.includes(q)) && matchesFilter(c, state.activeFilter);
+      const text = `${c.nama_kafe} ${c.kawasan} ${c.area} ${c.alamat_singkat} ${c.catatan}`.toLowerCase();
+      const matchReg = state.activeFilter === "Semua" || c.kawasan === state.activeFilter;
+      return (!q || text.includes(q)) && matchReg;
     });
     const grid = document.getElementById("allCafesGrid");
     grid.innerHTML = list.length
@@ -298,30 +447,56 @@
   }
 
   function bindDirectoryEvents() {
+    renderRegionFilterPills("cafeFilterPills", state.activeFilter);
     document.getElementById("cafeSearchInput").addEventListener("input", (e) => {
       state.searchQuery = e.target.value;
       renderDirectoryGrid();
     });
     document.getElementById("cafeFilterPills").addEventListener("click", (e) => {
-      const pill = e.target.closest(".pill");
+      const pill = e.target.closest("[data-region]");
       if (!pill) return;
-      document.querySelectorAll("#cafeFilterPills .pill").forEach((p) => p.classList.remove("active"));
-      pill.classList.add("active");
-      state.activeFilter = pill.dataset.filter;
+      state.activeFilter = pill.dataset.region;
+      renderRegionFilterPills("cafeFilterPills", state.activeFilter);
       renderDirectoryGrid();
     });
   }
 
-  // ================= HALAMAN PETA =================
+  // ================= PETA DENGAN TITIK ACUAN DINAMIS =================
+  function populateRefPointSelect() {
+    const sel = document.getElementById("refPointSelect");
+    const opts = REF_POINTS.map((p) => `<option value="${p.id}">${p.nama}</option>`).join("");
+    sel.innerHTML = opts + `<option value="custom" disabled>Titik kustom (klik di peta / GPS)</option>`;
+    sel.value = state.refPoint.id;
+  }
+
+  function updateReferencePoint(newRef, statusMsg) {
+    state.refPoint = { ...newRef };
+    const sel = document.getElementById("refPointSelect");
+    const isPreset = REF_POINTS.some((p) => p.id === newRef.id);
+    if (sel) sel.value = isPreset ? newRef.id : "custom";
+
+    const statusEl = document.getElementById("refStatusText");
+    if (statusEl && statusMsg) statusEl.innerHTML = statusMsg;
+
+    renderFeaturedHome();
+    renderDirectoryGrid();
+    renderMapView();
+    if (state.lastResult && !document.getElementById("quizResultArea").classList.contains("hidden")) {
+      renderQuizResults();
+    }
+  }
+
   function getMapCafes() {
-    return CAFES.filter((c) => matchesFilter(c, state.mapFilter))
-      .map((c) => ({ cafe: c, km: distanceKmFromPCR(c) }))
+    return CAFES.filter((c) => state.mapFilter === "Semua" || c.kawasan === state.mapFilter)
+      .map((c) => ({ cafe: c, km: distanceKmFromRef(c) }))
       .sort((a, b) => a.km - b.km);
   }
 
   function renderMapView() {
     const items = getMapCafes();
     document.getElementById("mapCounterText").textContent = `${items.length} coffee shop`;
+    document.getElementById("mapRefLabelText").textContent = `Urut dari terdekat ke ${state.refPoint.nama}`;
+
     document.getElementById("mapListContainer").innerHTML = items
       .map(
         ({ cafe, km }, idx) => `
@@ -329,7 +504,7 @@
           <span class="map-list-num">${idx + 1}</span>
           <span class="map-list-text">
             <strong>${cafe.nama_kafe}</strong>
-            <span>${cafe.area} • ${formatKm(km)}</span>
+            <span>${cafe.kawasan} • ${formatKm(km)}</span>
           </span>
         </button>`
       )
@@ -343,12 +518,31 @@
       scrollWheelZoom: true,
       preferCanvas: true,
       fadeAnimation: false
-    }).setView([0.535, 101.438], 12);
+    }).setView([0.52, 101.43], 12);
+
     window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(state.map);
+
     state.markersLayer = window.L.layerGroup().addTo(state.map);
+
+    // Klik langsung pada peta untuk memindahkan titik acuan
+    state.map.on("click", (e) => {
+      const { lat, lng } = e.latlng;
+      updateReferencePoint(
+        {
+          id: "custom",
+          nama: "Titik Pilihan di Peta",
+          alamat: `Koordinat ${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+          lat,
+          lng
+        },
+        `Titik acuan dipindahkan ke koordinat <strong>${lat.toFixed(4)}, ${lng.toFixed(4)}</strong>.`
+      );
+      showToast("Titik acuan peta diperbarui.");
+    });
+
     updateMainMarkers(getMapCafes());
   }
 
@@ -356,7 +550,7 @@
     if (!state.map || !window.L) return;
     state.markersLayer.clearLayers();
     state.markersByName = {};
-    addPcrMarker(state.markersLayer);
+    addRefMarker(state.markersLayer);
 
     items.forEach(({ cafe }, idx) => {
       const marker = window.L.marker([cafe.lat, cafe.lng], { icon: pinIcon(idx + 1) });
@@ -365,15 +559,13 @@
       state.markersLayer.addLayer(marker);
       state.markersByName[cafe.nama_kafe] = marker;
     });
-
-    if (!state.pendingFocusCafe) fitMainMap(items);
   }
 
   function fitMainMap(items) {
     if (!state.map) return;
     const coords = (items || getMapCafes()).map(({ cafe }) => [cafe.lat, cafe.lng]);
-    if (PCR) coords.push([PCR.lat, PCR.lng]);
-    if (coords.length) state.map.fitBounds(window.L.latLngBounds(coords), { padding: [38, 38], maxZoom: 14 });
+    if (state.refPoint) coords.push([state.refPoint.lat, state.refPoint.lng]);
+    if (coords.length) state.map.fitBounds(window.L.latLngBounds(coords), { padding: [36, 36], maxZoom: 14 });
   }
 
   function focusCafeOnMap(cafeName) {
@@ -381,7 +573,7 @@
     const marker = state.markersByName[cafeName];
     if (!state.map || !cafe || !marker) return;
     state.map.setView([cafe.lat, cafe.lng], 15, { animate: true });
-    setTimeout(() => marker.openPopup(), 220);
+    setTimeout(() => marker.openPopup(), 180);
     highlightListItem(cafeName);
     if (window.innerWidth <= 768) {
       document.getElementById("tikumLeafletMap").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -395,18 +587,61 @@
   }
 
   function bindMapEvents() {
-    document.getElementById("mapFilterPills").addEventListener("click", (e) => {
-      const pill = e.target.closest(".pill");
-      if (!pill) return;
-      document.querySelectorAll("#mapFilterPills .pill").forEach((p) => p.classList.remove("active"));
-      pill.classList.add("active");
-      state.mapFilter = pill.dataset.mapFilter;
-      renderMapView();
+    populateRefPointSelect();
+    renderRegionFilterPills("mapFilterPills", state.mapFilter);
+
+    document.getElementById("refPointSelect").addEventListener("change", (e) => {
+      const picked = REF_POINTS.find((p) => p.id === e.target.value);
+      if (!picked) return;
+      updateReferencePoint(
+        picked,
+        `Titik acuan aktif: <strong>${picked.nama}</strong>. Jarak dihitung ulang otomatis.`
+      );
+      fitMainMap();
     });
+
+    document.getElementById("useMyLocationBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("Browser ini tidak mendukung deteksi lokasi GPS.");
+        return;
+      }
+      showToast("Mencari lokasi GPS kamu...");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          updateReferencePoint(
+            {
+              id: "gps",
+              nama: "Lokasiku Saat Ini (GPS)",
+              alamat: `Koordinat ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
+              lat: latitude,
+              lng: longitude
+            },
+            `Menggunakan <strong>lokasimu saat ini (GPS)</strong> sebagai titik acuan.`
+          );
+          fitMainMap();
+          showToast("Titik acuan berhasil diatur ke lokasimu.");
+        },
+        () => {
+          showToast("Izin lokasi ditolak. Pilih titik acuan lewat dropdown atau klik peta.");
+        }
+      );
+    });
+
+    document.getElementById("mapFilterPills").addEventListener("click", (e) => {
+      const pill = e.target.closest("[data-region]");
+      if (!pill) return;
+      state.mapFilter = pill.dataset.region;
+      renderRegionFilterPills("mapFilterPills", state.mapFilter);
+      renderMapView();
+      fitMainMap();
+    });
+
     document.getElementById("mapListContainer").addEventListener("click", (e) => {
       const item = e.target.closest("[data-map-item]");
       if (item) focusCafeOnMap(item.dataset.mapItem);
     });
+
     document.getElementById("resetMapBoundsBtn").addEventListener("click", () => {
       if (state.map) state.map.closePopup();
       highlightListItem("");
@@ -422,7 +657,7 @@
         scrollWheelZoom: false,
         preferCanvas: true,
         fadeAnimation: false
-      }).setView([0.535, 101.438], 12);
+      }).setView([0.52, 101.43], 12);
       window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -432,16 +667,16 @@
 
     state.resultMap.invalidateSize();
     state.resultLayer.clearLayers();
-    addPcrMarker(state.resultLayer);
+    addRefMarker(state.resultLayer);
 
-    const coords = PCR ? [[PCR.lat, PCR.lng]] : [];
+    const coords = state.refPoint ? [[state.refPoint.lat, state.refPoint.lng]] : [];
     top3.forEach((cafe) => {
       const m = window.L.marker([cafe.lat, cafe.lng], { icon: pinIcon(cafe.ranking) });
       m.bindPopup(cafePopupHTML(cafe, cafe.ranking), POPUP_OPTS);
       state.resultLayer.addLayer(m);
       coords.push([cafe.lat, cafe.lng]);
     });
-    state.resultMap.fitBounds(window.L.latLngBounds(coords), { padding: [40, 40], maxZoom: 15 });
+    state.resultMap.fitBounds(window.L.latLngBounds(coords), { padding: [38, 38], maxZoom: 14 });
   }
 
   // ================= KUIS 5 PERTANYAAN =================
@@ -498,7 +733,7 @@
       loader.classList.add("hidden");
       renderQuizResults();
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 340);
+    }, 300);
   }
 
   function renderQuizResults() {
@@ -536,7 +771,7 @@
       state.answers[QUIZ[state.quizStep].key] = card.dataset.val;
       document.querySelectorAll("#quizOptionsGrid .option-card").forEach((c) => c.classList.remove("selected"));
       card.classList.add("selected");
-      setTimeout(goNext, 170);
+      setTimeout(goNext, 160);
     });
 
     document.getElementById("quizStepBubbles").addEventListener("click", (e) => {
