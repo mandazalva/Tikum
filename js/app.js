@@ -211,7 +211,7 @@
     return `
       <article class="cafe-card">
         <div class="cafe-cover">
-          ${cafe.cover_img ? `<img src="${cafe.cover_img}" alt="${cafe.nama_kafe}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+          ${cafe.cover_img ? `<img src="${cafe.cover_img}" alt="${cafe.nama_kafe}" loading="lazy" decoding="async" onerror="this.style.display='none'" />` : ""}
           ${leftBadge}
           ${rightBadge}
         </div>
@@ -241,7 +241,7 @@
     return `
       <article class="spotlight-card">
         <div class="spotlight-media">
-          ${cafe.cover_img ? `<img src="${cafe.cover_img}" alt="${cafe.nama_kafe}" onerror="this.style.display='none'" />` : ""}
+          ${cafe.cover_img ? `<img src="${cafe.cover_img}" alt="${cafe.nama_kafe}" decoding="async" onerror="this.style.display='none'" />` : ""}
           <span class="spotlight-rank-tag">Rekomendasi Utama #1 • ${cafe.wilayah}</span>
         </div>
         <div class="spotlight-content">
@@ -339,7 +339,11 @@
 
   function ensureMainMap() {
     if (state.map || !window.L) return;
-    state.map = window.L.map("tikumLeafletMap", { scrollWheelZoom: true }).setView([0.535, 101.438], 12);
+    state.map = window.L.map("tikumLeafletMap", {
+      scrollWheelZoom: true,
+      preferCanvas: true,
+      fadeAnimation: false
+    }).setView([0.535, 101.438], 12);
     window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -414,7 +418,11 @@
   function renderResultMap(top3) {
     if (!window.L) return;
     if (!state.resultMap) {
-      state.resultMap = window.L.map("resultLeafletMap", { scrollWheelZoom: false }).setView([0.535, 101.438], 12);
+      state.resultMap = window.L.map("resultLeafletMap", {
+        scrollWheelZoom: false,
+        preferCanvas: true,
+        fadeAnimation: false
+      }).setView([0.535, 101.438], 12);
       window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

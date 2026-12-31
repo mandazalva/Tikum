@@ -85,9 +85,7 @@ code {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.97);
   border-bottom: 1px solid var(--border);
 }
 
@@ -350,9 +348,7 @@ code {
   left: 16px;
   right: 16px;
   bottom: 16px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(230, 229, 224, 0.9);
   border-radius: 12px;
   padding: 0.85rem 1.05rem;
@@ -486,9 +482,8 @@ code {
 
 .cover-badge-left {
   left: 11px;
-  background: rgba(24, 24, 27, 0.78);
+  background: rgba(24, 24, 27, 0.84);
   color: #FFFFFF;
-  backdrop-filter: blur(8px);
 }
 
 .cover-badge-right {
@@ -1800,9 +1795,7 @@ code {
     z-index: 1100;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: #FFFFFF;
     border-top: 1px solid var(--border);
     padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 -4px 18px rgba(24, 24, 27, 0.05);
